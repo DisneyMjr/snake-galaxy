@@ -5,7 +5,7 @@ Nexora Arena is a mobile-friendly neon snake arena game built with HTML Canvas a
 ## Local setup
 
 ```bash
-npm ci
+npm install
 npm run web:build
 npx cap sync android
 npm run android:apk
