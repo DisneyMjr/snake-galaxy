@@ -1,0 +1,17 @@
+node_modules/
+www/
+android/.gradle/
+android/.gradle-cache/
+android/build/
+android/app/build/
+ios/Pods/
+ios/build/
+.DS_Store
+.env
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+secrets.*
+JOGO.zip
+.gradle-cache/

@@ -1,0 +1,24 @@
+{
+  "name": "nexora-arena",
+  "version": "1.0.0",
+  "description": "Nexora Arena: neon snake survival",
+  "private": true,
+  "main": "index.html",
+  "scripts": {
+    "web:build": "node scripts/prepare-web.mjs",
+    "android:sync": "npm run web:build && cap sync android",
+    "ios:sync": "npm run web:build && cap sync ios",
+    "android:apk": "npm run android:sync && cd android && gradlew assembleDebug",
+    "android:aab": "npm run android:sync && cd android && gradlew bundleRelease"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  }
+}
