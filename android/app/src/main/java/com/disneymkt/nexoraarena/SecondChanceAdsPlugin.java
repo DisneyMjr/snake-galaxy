@@ -38,11 +38,7 @@ public class SecondChanceAdsPlugin extends Plugin {
                 return;
             }
             busy = true;
-            boolean isDebug = (activity.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
-            if (isDebug) {
-                initializeAndLoad(activity, TEST_AD_UNIT, call);
-                return;
-            }
+            // Live ads in every build, by owner request.
 
             ConsentInformation consent = UserMessagingPlatform.getConsentInformation(activity);
             if (consentUpdated) {
