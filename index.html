@@ -591,6 +591,8 @@
       <div class="settings-row"><span>Efeitos sonoros</span><button id="settingsSoundBtn">Ligados</button></div>
       <div class="settings-row"><span>Música ambiente</span><button id="settingsMusicBtn">Ligada</button></div>
       <div class="settings-row"><span>Fundo animado</span><button id="settingsSceneBtn">Aurora</button></div>
+      <button class="btn-secondary hidden" id="menuAdPrivacyBtn">PRIVACIDADE DOS ANÚNCIOS</button>
+      <p class="controls-hint" id="menuAdPrivacyStatus" role="status"></p>
     </div>
     <div class="card main-menu-card">
       <div class="logo">
@@ -666,7 +668,9 @@
         <div class="go-box"><span>Moedas Ganhas</span><strong id="goCoins" style="color: var(--gold);">+0</strong></div>
       </div>
 
-      <button class="btn-primary" id="retryBtn">JOGAR NOVAMENTE</button>
+      <button class="btn-primary" id="retryBtn" aria-describedby="retryStatus">JOGAR NOVAMENTE</button>
+      <p class="controls-hint" id="retryStatus" role="status"></p>
+      <button class="btn-secondary hidden" id="adPrivacyBtn">PRIVACIDADE DOS ANÚNCIOS</button>
       <button class="btn-secondary" id="backMenuBtn">VOLTAR AO MENU</button>
     </div>
   </div>
@@ -804,6 +808,16 @@
       const menuOverlay = document.getElementById('menuOverlay');
       const gameOverOverlay = document.getElementById('gameOverOverlay');
       const hud = document.getElementById('hud');
+      const retryBtn = document.getElementById('retryBtn');
+      const retryStatus = document.getElementById('retryStatus');
+      const adPrivacyBtn = document.getElementById('adPrivacyBtn');
+      const menuAdPrivacyBtn = document.getElementById('menuAdPrivacyBtn');
+      const menuAdPrivacyStatus = document.getElementById('menuAdPrivacyStatus');
+      const backMenuBtn = document.getElementById('backMenuBtn');
+      const secondChanceAds = window.Capacitor?.isPluginAvailable?.('SecondChanceAds')
+        ? window.Capacitor.registerPlugin('SecondChanceAds') : null;
+      let retryRequiresAd = false;
+      let adBusy = false;
 
       const playerNameInput = document.getElementById('playerNameInput');
       const skinsGrid = document.getElementById('skinsGrid');
@@ -844,7 +858,8 @@
         playerNameInput.value = saveData.name;
         soundToggleBtn.textContent = saveData.sound ? '🔊' : '🔇';
 
-        skinsGrid.innerHTML = '';\n        renderSkinPicker();
+        skinsGrid.innerHTML = '';
+        renderSkinPicker();
       }
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -1121,6 +1136,9 @@
         if (victory) sfx.win();
         else sfx.die();
 
+        retryRequiresAd = !victory && Boolean(secondChanceAds);
+        retryBtn.textContent = retryRequiresAd ? 'ASSISTIR E JOGAR DE NOVO' : 'JOGAR NOVAMENTE';
+        retryStatus.textContent = retryRequiresAd ? 'Assista ao anúncio para liberar uma nova partida.' : '';
         document.getElementById('goTitle').textContent = victory ? '🏆 VITÓRIA!' : 'FIM DE JOGO';
         document.getElementById('goTitle').style.webkitTextFillColor = victory ? '#ffd166' : '';
         document.getElementById('goSubtitle').textContent = reason;
@@ -1928,8 +1946,60 @@
 
       // Buttons
       document.getElementById('playBtn').addEventListener('click', startMatch);
-      document.getElementById('retryBtn').addEventListener('click', startMatch);
-      document.getElementById('backMenuBtn').addEventListener('click', () => {
+      function setAdBusy(busy) {
+        adBusy = busy;
+        retryBtn.disabled = busy;
+        backMenuBtn.disabled = busy;
+        adPrivacyBtn.disabled = busy;
+        menuAdPrivacyBtn.disabled = busy;
+      }
+
+      retryBtn.addEventListener('click', async () => {
+        if (gameState !== 'gameover' || adBusy) return;
+        if (!retryRequiresAd) {
+          startMatch();
+          return;
+        }
+
+        setAdBusy(true);
+        retryStatus.textContent = 'Carregando anúncio…';
+        musicPlayer.stop();
+        try {
+          const ad = await secondChanceAds.show();
+          if (ad.earned === true) {
+            startMatch();
+          } else {
+            retryStatus.textContent = 'Assista ao anúncio até o fim para liberar a nova partida.';
+          }
+        } catch {
+          retryStatus.textContent = 'Anúncio indisponível. Tente novamente ou volte ao menu.';
+        } finally {
+          setAdBusy(false);
+          if (saveData.music) musicPlayer.start();
+          secondChanceAds.privacyStatus().then(({ required }) => {
+            adPrivacyBtn.classList.toggle('hidden', !required);
+            menuAdPrivacyBtn.classList.toggle('hidden', !required);
+          }).catch(() => {});
+        }
+      });
+
+      async function showAdPrivacy(statusElement) {
+        if (adBusy) return;
+        statusElement.textContent = '';
+        setAdBusy(true);
+        try {
+          await secondChanceAds.showPrivacyOptions();
+        } catch {
+          statusElement.textContent = 'Opções de privacidade indisponíveis no momento.';
+        } finally {
+          setAdBusy(false);
+        }
+      }
+      adPrivacyBtn.addEventListener('click', () => showAdPrivacy(retryStatus));
+      menuAdPrivacyBtn.addEventListener('click', () => showAdPrivacy(menuAdPrivacyStatus));
+
+      backMenuBtn.addEventListener('click', () => {
+        gameState = 'menu';
         gameOverOverlay.classList.add('hidden');
         menuOverlay.classList.remove('hidden');
         updateMenuUI();

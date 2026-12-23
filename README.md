@@ -27,4 +27,4 @@ The game repository remains private. GitHub Pages on personal accounts requires 
 
 ## Ads
 
-Interstitial ads are intended for the natural transition after a match ends. The current UI and native AdMob integration still need the AdMob app IDs and ad unit IDs for Android and iOS. Use Google test ad units during development, then replace them with the IDs created in the AdMob account before store release. The web build does not display native AdMob ads.
+On Android, choosing **Assistir e jogar de novo** after a defeat opens a rewarded ad. A new match starts only if the native SDK confirms the reward and the ad is dismissed. Debug APKs use Google's sample ad unit. Release builds use Nexora's AdMob unit and request privacy consent through Google UMP. The web and iOS builds keep their existing replay behavior.
