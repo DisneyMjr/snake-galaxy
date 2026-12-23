@@ -1,5 +1,5 @@
 apply plugin: 'com.android.application'
-// retry after Maven 429
+// retry after Maven 429 - online button fix
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
