@@ -21,9 +21,13 @@ Store-ready Android signing and iOS App Store signing require developer-owned si
 
 ## Public web build
 
-The website is built from the same game entry point and is published through the manual **Publish Nexora web game** workflow. In GitHub, open **Settings → Pages**, choose **GitHub Actions** as the source, then run that workflow from **Actions**.
+The browser and mobile builds share the same game entry point. The **Publish Nexora web game** workflow builds on changes to the web entry point and can also run manually. It uploads a playable **nexora-web** artifact and deploys to GitHub Pages when Pages is enabled. In **Settings → Pages**, choose **GitHub Actions** as the source.
 
 The game repository remains private. GitHub Pages on personal accounts requires a plan that supports Pages for private repositories; otherwise use Cloudflare Pages with this private repository as the source. The website is a static client. Real-time multiplayer still needs a WebSocket room service, such as Cloudflare Workers with Durable Objects.
+
+## Audio and appearance
+
+The game includes three original procedural soundtracks: Pulso orbital, Maré elétrica, and Linha de fogo. Sound starts after a player interaction. The scene, soundtrack, and equipped skin persist locally, and the scene selection applies to the lobby and arena. Reduced-motion settings pause the animated preview and background motion.
 
 ## Ads
 

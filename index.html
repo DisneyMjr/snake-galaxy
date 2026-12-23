@@ -528,7 +528,7 @@
 #menuOverlay .controls-hint{max-width:460px;margin:15px auto 0;color:#a8bad2}
 .menu-corner{position:fixed;z-index:23;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;color:#78ff9c;text-shadow:0 2px 9px #000;font-size:.76rem;font-weight:900;cursor:pointer}
 .menu-corner .corner-icon{display:grid;place-items:center;width:52px;height:52px;font-size:2rem;border-radius:18px;background:linear-gradient(145deg,#232750,#101729);box-shadow:0 7px 0 #070a14,0 0 22px #8054ff3b,inset 0 1px 0 #ffffff38}
-#settingsBtn{top:18px;right:22px}#settingsBtn .corner-icon{color:#b889ff}#skinCornerBtn{left:20px;bottom:18px}#skinCornerBtn .corner-icon{color:#f0a0ff}#sceneBtn{left:50%;bottom:18px;transform:translateX(-50%)}#sceneBtn .corner-icon{color:#8deaff}#serverBtn{right:20px;bottom:18px}#serverBtn .corner-icon{color:#42e9b9}
+#settingsBtn{top:18px;right:22px}#settingsBtn .corner-icon{color:#b889ff}#skinCornerBtn{left:20px;bottom:18px}#skinCornerBtn .corner-icon{color:#f0a0ff}#sceneBtn{left:50%;bottom:18px;transform:translateX(-50%)}#sceneBtn .corner-icon{color:#8deaff}
 #settingsPanel{position:fixed;z-index:30;top:82px;right:22px;width:min(310px,calc(100vw - 32px));padding:18px;border:1px solid #a48aff66;border-radius:20px;background:#10162bea;box-shadow:0 18px 55px #0009;backdrop-filter:blur(18px)}
 #settingsPanel h2{margin:0 0 12px;font-size:1.1rem}.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;padding:10px 0;border-bottom:1px solid #ffffff17;color:#d9e3f4}.settings-row button{border:1px solid #ffffff25;border-radius:999px;padding:8px 12px;background:#24305a;color:#fff;font-weight:800;cursor:pointer}
 #skinPickerOverlay{z-index:40;background:radial-gradient(ellipse at center,#152642cf,#050914f2)}
@@ -538,14 +538,31 @@
 .skin-stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(30deg,transparent 45%,#0005 46% 49%,transparent 50%),linear-gradient(150deg,transparent 45%,#0004 46% 49%,transparent 50%);background-size:92px 80px;opacity:.55}
 .skin-arrow{position:relative;z-index:1;width:44px;height:68px;border:0;border-radius:14px;background:linear-gradient(145deg,#00f078,#05b95d);color:#06391c;font-size:2.4rem;font-weight:900;box-shadow:0 6px 0 #08733c;cursor:pointer}
 .skin-snake-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 12px 10px #0008)}
-.snake-body-preview{height:42px;flex:1;min-width:15px;border:3px solid #101521;border-left:0;border-right:0;background:var(--snake-gradient);box-shadow:inset 0 9px 9px #fff6,inset 0 -9px 9px #0005}
-.snake-body-preview:first-child{border-radius:999px 0 0 999px}.snake-head-preview{position:relative;display:grid;place-items:center;flex:0 0 65px;height:56px;border:3px solid #101521;border-radius:52% 48% 48% 52%;background:var(--snake-head);box-shadow:inset 0 9px 10px #fff7,inset 0 -8px 10px #0007}
-.snake-eyes{display:flex;gap:3px;transform:rotate(-12deg)}.snake-eyes i{width:18px;height:18px;border:2px solid #182031;border-radius:50%;background:white;position:relative}.snake-eyes i:after{content:"";position:absolute;width:8px;height:8px;right:1px;top:3px;border-radius:50%;background:#111827}
+.skin-snake-art{width:100%;height:auto;display:block}
 .skin-stage-title{position:relative;z-index:1;grid-column:1/-1;margin:-8px 0 12px;color:#dbfff2;font-weight:900;font-size:1.1rem;text-shadow:0 2px 6px #000}
 #skinActionBtn{width:min(230px,100%);margin:auto;padding:13px;border:0;border-radius:999px;background:linear-gradient(#61ffd0,#15bf91);color:#073527;font-weight:900;font-size:1rem;box-shadow:0 6px 0 #087451;cursor:pointer}.skin-picker-note{margin-top:12px;color:#aab9ce;font-size:.8rem}
-@media(max-width:720px){#menuOverlay .main-menu-card{width:min(94vw,520px);padding:20px 16px;margin:44px 0 58px}#menuOverlay .stats-bar{font-size:.73rem;padding:8px}#menuOverlay .modes-grid{gap:6px}#menuOverlay .mode-btn{min-height:78px;padding:8px 4px}#menuOverlay .mode-btn .m-title{font-size:.7rem}#menuOverlay .mode-btn .m-desc{font-size:.58rem}.menu-corner{font-size:.62rem}.menu-corner .corner-icon{width:42px;height:42px;font-size:1.55rem;border-radius:14px}#settingsBtn{top:8px;right:10px}#skinCornerBtn{left:10px;bottom:7px}#sceneBtn{bottom:7px}#serverBtn{right:10px;bottom:7px}.skin-stage{grid-template-columns:40px 1fr 40px;min-height:180px}.skin-arrow{width:36px;height:56px;font-size:2rem}.snake-body-preview{height:33px}.snake-head-preview{flex-basis:52px;height:46px}.snake-eyes i{width:14px;height:14px}}
+@media(max-width:720px){#menuOverlay .main-menu-card{width:min(94vw,520px);padding:20px 16px;margin:44px 0 58px}#menuOverlay .stats-bar{font-size:.73rem;padding:8px}#menuOverlay .modes-grid{gap:6px}#menuOverlay .mode-btn{min-height:78px;padding:8px 4px}#menuOverlay .mode-btn .m-title{font-size:.7rem}#menuOverlay .mode-btn .m-desc{font-size:.58rem}.menu-corner{font-size:.62rem}.menu-corner .corner-icon{width:42px;height:42px;font-size:1.55rem;border-radius:14px}#settingsBtn{top:8px;right:10px}#skinCornerBtn{left:10px;bottom:7px}#sceneBtn{bottom:7px}.skin-stage{grid-template-columns:40px 1fr 40px;min-height:180px}.skin-arrow{width:36px;height:56px;font-size:2rem}}
 @media(prefers-reduced-motion:reduce){#menuOverlay:before,#menuOverlay:after{animation:none}}
 
+    :root{--nexora-copper:#ffae82;--nexora-ink:#151124}
+    #menuOverlay{--scene-accent:#71f4d6}
+    #menuOverlay.scene-ocean{--scene-accent:#80aaff}
+    #menuOverlay.scene-ember{--scene-accent:#ffae82}
+    #menuOverlay .main-menu-card{border-color:#ffae8255;background:linear-gradient(155deg,#140f23ee,#141b32ef)}
+    #menuOverlay .logo h1{background:linear-gradient(105deg,#ffe1bb,#ffae82 46%,#fa829c 78%,#cda6ff);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 6px 0 #371c44) drop-shadow(0 13px 24px #a161b976)}
+    #menuOverlay input[type=text]{background:#221c35;border-color:#a892bd66;border-radius:14px;box-shadow:none}
+    #menuOverlay .btn-primary{border-radius:16px;background:linear-gradient(145deg,#ffe0ad,#ff987e 68%,#f17a9e);box-shadow:0 6px 0 #893f75,0 12px 33px #ff8a683e;color:#291328}
+    #menuOverlay .mode-btn.active{border-color:var(--scene-accent);background:#322b4c;color:#fff1f0;box-shadow:inset 0 0 0 1px var(--scene-accent),0 6px 0 #100e1a}
+    #menuOverlay .mode-btn.active .m-desc{color:#e4dbee}
+    .menu-corner{color:#ffd1b9}
+    .local-mode{position:absolute;bottom:20px;right:20px;color:#decde7;font-size:.77rem;letter-spacing:.04em}
+    #musicTrackSelect{min-width:45%;background:#251e37;color:white;border:1px solid #a88bb96b;border-radius:8px;padding:7px}
+    #skinPickerOverlay .card{border-color:#aa8bff69;background:linear-gradient(155deg,#171229,#242040)}
+    .skin-stage{background:radial-gradient(ellipse at center,#514578,#1d1837 60%,#10101e)}
+    .skin-stage:before{background-image:repeating-radial-gradient(ellipse at center,transparent 0 27px,#a395d421 28px 29px,transparent 30px 54px);background-size:100% 100%}
+    .skin-arrow{background:linear-gradient(145deg,#f9c5a1,#c184b4);color:#321d46;box-shadow:0 5px 0 #683f78}
+    #skinActionBtn{background:linear-gradient(135deg,#ffddb4,#ef8fa7);color:#301938;box-shadow:0 5px 0 #913e77}
+    @media(max-width:720px){.local-mode{right:10px;bottom:8px;font-size:.62rem}}
   </style>
 </head>
 <body>
@@ -586,10 +603,11 @@
     <button class="menu-corner" id="settingsBtn"><span class="corner-icon">⚙</span><span>AJUSTES</span></button>
     <button class="menu-corner" id="skinCornerBtn"><span class="corner-icon">🐍</span><span>MINHA COBRA</span></button>
     <button class="menu-corner" id="sceneBtn"><span class="corner-icon">✦</span><span>CENÁRIO</span></button>
-    <button class="menu-corner" id="serverBtn"><span class="corner-icon">🌐</span><span>BRASIL · LOCAL</span></button>
+    <div class="local-mode">Solo com bots</div>
     <div id="settingsPanel" class="hidden"><h2>Configurações</h2>
       <div class="settings-row"><span>Efeitos sonoros</span><button id="settingsSoundBtn">Ligados</button></div>
-      <div class="settings-row"><span>Música ambiente</span><button id="settingsMusicBtn">Ligada</button></div>
+      <div class="settings-row"><span>Música</span><button id="settingsMusicBtn">Ligada</button></div>
+      <div class="settings-row"><label for="musicTrackSelect">Trilha</label><select id="musicTrackSelect"><option value="0">Pulso orbital</option><option value="1">Maré elétrica</option><option value="2">Linha de fogo</option></select></div>
       <div class="settings-row"><span>Fundo animado</span><button id="settingsSceneBtn">Aurora</button></div>
       <button class="btn-secondary hidden" id="menuAdPrivacyBtn">PRIVACIDADE DOS ANÚNCIOS</button>
       <p class="controls-hint" id="menuAdPrivacyStatus" role="status"></p>
@@ -639,7 +657,7 @@
       </div>
 
       <button class="btn-primary" id="playBtn">JOGAR AGORA</button>
-      <div class="controls-hint" style="margin-top:8px">Modo solo com bots · multiplayer online em preparação</div>
+      <div class="controls-hint" style="margin-top:8px">Partidas solo contra bots</div>
       <div class="controls-hint">
         PC: Mouse para guiar • Clique ou Espaço para Turbo<br />
         Celular: Arraste na tela para guiar • Botão TURBO para acelerar
@@ -649,7 +667,7 @@
 
   <div id="skinPickerOverlay" class="overlay hidden"><div class="card">
     <div class="skin-picker-head"><span>Personalize sua cobra</span><button id="closeSkinPicker" aria-label="Fechar">×</button></div><h2 style="margin:10px 0 4px">Escolha seu visual</h2>
-    <div class="skin-stage"><button class="skin-arrow" id="skinPrevBtn" aria-label="Cobra anterior">‹</button><div class="skin-snake-art" id="skinSnakeArt"></div><button class="skin-arrow" id="skinNextBtn" aria-label="Próxima cobra">›</button><div class="skin-stage-title" id="skinStageTitle">Cyber</div></div>
+    <div class="skin-stage"><button class="skin-arrow" id="skinPrevBtn" aria-label="Cobra anterior">‹</button><canvas class="skin-snake-art" id="skinSnakeArt" width="720" height="240" aria-label="Prévia da cobra"></canvas><button class="skin-arrow" id="skinNextBtn" aria-label="Próxima cobra">›</button><div class="skin-stage-title" id="skinStageTitle" aria-live="polite">Cyber</div></div>
     <button id="skinActionBtn">EQUIPAR</button><div class="skin-picker-note" id="skinPickerNote">Sua cobra aparece assim na arena.</div>
   </div></div>
 
@@ -714,7 +732,9 @@
         selectedSkin: 'cyber',
         unlockedSkins: ['cyber', 'magma'],
         sound: true,
-        music: true
+        music: true,
+        musicTrack: 0,
+        scene: 0
       };
 
       function loadSave() {
@@ -783,17 +803,63 @@
         }
       }
       const sfx = new SoundEngine();
+      const TRACKS = [
+        { beat: .54, chords: [[50,57,60,64],[46,53,57,60],[53,57,60,67],[48,55,60,62]], steps: [0,2,1,3,2,0,3,1], wave: 'triangle' },
+        { beat: .66, chords: [[43,50,57,62],[46,53,60,65],[48,55,62,67],[41,48,55,60]], steps: [1,2,3,1,0,3,2,1], wave: 'sine' },
+        { beat: .41, chords: [[45,52,55,60],[41,48,55,57],[48,55,60,64],[43,50,53,62]], steps: [0,1,3,2,1,3,2,3], wave: 'triangle' }
+      ];
+
       class MusicPlayer {
-        constructor(){this.ctx=null;this.timer=null;this.step=0}
-        start(){
-          if(!saveData.music)return;
-          if(!this.ctx&&(window.AudioContext||window.webkitAudioContext))this.ctx=new(window.AudioContext||window.webkitAudioContext)();
-          if(!this.ctx)return;if(this.ctx.state==='suspended')this.ctx.resume();if(this.timer)return;
-          const chords=[[146.83,220,293.66],[130.81,196,261.63],[164.81,246.94,329.63],[110,164.81,220]];
-          const bar=()=>{const now=this.ctx.currentTime,notes=chords[this.step++%chords.length];notes.forEach((f,i)=>{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(i===0?.027:.011,now+.24);g.gain.exponentialRampToValueAtTime(.0001,now+1.55);o.connect(g);g.connect(this.ctx.destination);o.start(now);o.stop(now+1.6)})};
-          bar();this.timer=setInterval(bar,1600)
+        constructor() {
+          this.timer = null;
+          this.output = null;
+          this.tick = 0;
         }
-        stop(){if(this.timer)clearInterval(this.timer);this.timer=null}
+        start() {
+          if (!saveData.music || document.hidden || this.timer !== null) return;
+          sfx.init();
+          const ctx = sfx.ctx;
+          if (!ctx) return;
+          const track = TRACKS[saveData.musicTrack] || TRACKS[0];
+          this.output = ctx.createGain();
+          this.output.connect(ctx.destination);
+          let next = ctx.currentTime + .03;
+          const schedule = () => {
+            if (ctx.state !== 'running') return;
+            if (next < ctx.currentTime) next = ctx.currentTime + .03;
+            while (next < ctx.currentTime + .13) {
+              const step = this.tick++ % 32;
+              const chord = track.chords[Math.floor(step / 8)];
+              const note = chord[track.steps[step % 8]];
+              this.note(ctx, note + 12, track.wave, next, track.beat * .39, .025);
+              if (step % 4 === 0) {
+                this.note(ctx, chord[0] - 12, 'sine', next, track.beat * 1.65, .038);
+                chord.slice(1).forEach(pitch => this.note(ctx, pitch, 'sine', next, track.beat * 1.85, .012));
+              }
+              next += track.beat / 2;
+            }
+          };
+          schedule();
+          this.timer = setInterval(schedule, 55);
+        }
+        note(ctx, midi, type, time, duration, volume) {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+          gain.gain.setValueAtTime(.0001, time);
+          gain.gain.linearRampToValueAtTime(volume, time + .028);
+          gain.gain.exponentialRampToValueAtTime(.0001, time + duration);
+          osc.connect(gain);
+          gain.connect(this.output);
+          osc.start(time);
+          osc.stop(time + duration);
+        }
+        stop() {
+          clearInterval(this.timer);
+          this.timer = null;
+          this.output?.disconnect();
+          this.output = null;
+        }
       }
       const musicPlayer = new MusicPlayer();
 
@@ -829,7 +895,50 @@
       let previewSkinIndex = 0;
       const sceneNames = ['Aurora', 'Oceano', 'Brasa'];
       const sceneClasses = ['scene-aurora', 'scene-ocean', 'scene-ember'];
-      let sceneIndex = 0;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const arenaScenes = [
+        { base: '#0b0d20', grid: '#8e75ff25', glow: '#8259e64d', flow: '#68e8cf4c' },
+        { base: '#081528', grid: '#3d9ce233', glow: '#2566a455', flow: '#6da9ff52' },
+        { base: '#1e1026', grid: '#f7896d28', glow: '#bb426745', flow: '#ffb47b5a' }
+      ];
+      let sceneIndex = sceneClasses[saveData.scene] ? Number(saveData.scene) : 0;
+      const previewCanvas = document.getElementById('skinSnakeArt');
+      const previewContext = previewCanvas.getContext('2d');
+      const skinPicker = document.getElementById('skinPickerOverlay');
+
+      function drawSkinPreview(now) {
+        const time = reducedMotion.matches ? 0 : now * .003;
+        const skin = SKINS[previewSkinIndex] || currentSkin();
+        previewContext.clearRect(0, 0, 720, 240);
+        for (let i = 0; i <= 30; i++) {
+          const x = 91 + i * 17, y = 125 + Math.sin(i * .24 - time) * 30;
+          const radius = 13 + i * .64;
+          const color = skin.colors[Math.floor(i / 4) % skin.colors.length];
+          const shade = previewContext.createRadialGradient(x - 7, y - 12, 1, x, y, radius);
+          shade.addColorStop(0, '#fff');
+          shade.addColorStop(.27, color);
+          shade.addColorStop(.82, color);
+          shade.addColorStop(1, '#231735');
+          previewContext.fillStyle = shade;
+          previewContext.beginPath();
+          previewContext.ellipse(x, y, radius * 1.07, radius, -.2, 0, 2 * Math.PI);
+          previewContext.fill();
+          if (i === 30) {
+            previewContext.fillStyle = '#191128';
+            for (const dy of [-10, 10]) {
+              previewContext.beginPath();
+              previewContext.ellipse(x + 16, y + dy, 9, 5, -.45, 0, 2 * Math.PI);
+              previewContext.fill();
+            }
+          }
+        }
+      }
+
+      function animateSkinPreview(now) {
+        if (skinPicker.classList.contains('hidden')) return;
+        drawSkinPreview(now);
+        requestAnimationFrame(animateSkinPreview);
+      }
       function currentSkin() { return SKINS.find(s => s.id === saveData.selectedSkin) || SKINS[0]; }
       function gradientFor(skin) { return skin.colors.length > 1 ? `linear-gradient(90deg,${skin.colors.join(', ')})` : skin.colors[0]; }
       function renderSkinPicker() {
@@ -837,10 +946,7 @@
         document.getElementById('selectedSkinLabel').textContent = selected.name;
         document.getElementById('selectedSkinChip').style.background = gradientFor(selected);
         document.getElementById('skinStageTitle').textContent = preview.name;
-        const art = document.getElementById('skinSnakeArt');
-        art.style.setProperty('--snake-gradient', gradientFor(preview));
-        art.style.setProperty('--snake-head', preview.colors[0]);
-        art.innerHTML = '<span class="snake-body-preview"></span><span class="snake-body-preview"></span><span class="snake-body-preview"></span><span class="snake-body-preview"></span><span class="snake-head-preview"><span class="snake-eyes"><i></i><i></i></span></span>';
+        drawSkinPreview(performance.now());
         const unlocked = saveData.unlockedSkins.includes(preview.id), action = document.getElementById('skinActionBtn');
         action.textContent = unlocked ? (saveData.selectedSkin === preview.id ? 'EQUIPADA ✓' : 'EQUIPAR COBRA') : `DESBLOQUEAR · 🪙 ${preview.price}`;
         document.getElementById('skinPickerNote').textContent = unlocked ? 'Sua cobra aparece assim na arena.' : `Desbloqueie com ${preview.price} moedas conquistadas nas partidas.`;
@@ -1635,7 +1741,8 @@
         const w = window.innerWidth;
         const h = window.innerHeight;
 
-        ctx.fillStyle = '#070913';
+        const scene = arenaScenes[sceneIndex];
+        ctx.fillStyle = scene.base;
         ctx.fillRect(0, 0, w, h);
 
         ctx.save();
@@ -1655,7 +1762,7 @@
         const gridSize = 110;
         const startGX = Math.floor(minX / gridSize) * gridSize;
         const startGY = Math.floor(minY / gridSize) * gridSize;
-        ctx.strokeStyle = 'rgba(59, 130, 246, 0.08)';
+        ctx.strokeStyle = scene.grid;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let x = startGX; x <= maxX; x += gridSize) {
@@ -1665,6 +1772,25 @@
         for (let y = startGY; y <= maxY; y += gridSize) {
           ctx.moveTo(minX, y);
           ctx.lineTo(maxX, y);
+        }
+        ctx.stroke();
+
+        const sceneTime = reducedMotion.matches ? 0 : performance.now() * .00032;
+        const haze = ctx.createRadialGradient(cam.x, cam.y, 0, cam.x, cam.y, halfW * 1.2);
+        haze.addColorStop(0, scene.glow);
+        haze.addColorStop(1, 'transparent');
+        ctx.fillStyle = haze;
+        ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+        ctx.strokeStyle = scene.flow;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let y = startGY; y <= maxY; y += gridSize * 2) {
+          for (let x = startGX; x <= maxX; x += gridSize * 2) {
+            const drift = 18 * Math.sin(sceneTime + (x + y) / 390);
+            ctx.moveTo(x + 8, y + drift);
+            ctx.lineTo(x + 54, y + drift);
+            ctx.lineTo(x + 70, y + drift - 16);
+          }
         }
         ctx.stroke();
 
@@ -1806,7 +1932,8 @@
               ctx.fill();
               ctx.shadowBlur = 0;
 
-              ctx.fillStyle = '#070913';
+              const scene = arenaScenes[sceneIndex];
+        ctx.fillStyle = scene.base;
               ctx.beginPath();
               ctx.arc(
                 ex + Math.cos(s.angle) * (eyeSize * 0.35),
@@ -2013,7 +2140,13 @@
 
       // Init Menu
       updateMenuUI();
-      document.getElementById('openSkinPicker').addEventListener('click',()=>{previewSkinIndex=Math.max(0,SKINS.findIndex(s=>s.id===saveData.selectedSkin));renderSkinPicker();document.getElementById('skinPickerOverlay').classList.remove('hidden')});
+      document.getElementById('openSkinPicker').addEventListener('click', () => {
+        previewSkinIndex = Math.max(0, SKINS.findIndex(s => s.id === saveData.selectedSkin));
+        renderSkinPicker();
+        skinPicker.classList.remove('hidden');
+        document.getElementById('skinPrevBtn').focus();
+        requestAnimationFrame(animateSkinPreview);
+      });
       document.getElementById('skinCornerBtn').addEventListener('click',()=>document.getElementById('openSkinPicker').click());
       document.getElementById('closeSkinPicker').addEventListener('click',()=>document.getElementById('skinPickerOverlay').classList.add('hidden'));
       document.getElementById('skinPrevBtn').addEventListener('click',()=>{previewSkinIndex=(previewSkinIndex-1+SKINS.length)%SKINS.length;renderSkinPicker()});
@@ -2022,10 +2155,41 @@
       document.getElementById('settingsBtn').addEventListener('click',()=>document.getElementById('settingsPanel').classList.toggle('hidden'));
       document.getElementById('settingsSoundBtn').addEventListener('click',()=>{saveData.sound=!saveData.sound;persistSave();soundToggleBtn.textContent=saveData.sound?'🔊':'🔇';renderSkinPicker()});
       document.getElementById('settingsMusicBtn').addEventListener('click',()=>{saveData.music=!saveData.music;persistSave();if(saveData.music){sfx.init();musicPlayer.start()}else musicPlayer.stop();renderSkinPicker()});
-      function setScene(){sceneIndex=(sceneIndex+1)%sceneClasses.length;menuOverlay.classList.remove(...sceneClasses);menuOverlay.classList.add(sceneClasses[sceneIndex]);renderSkinPicker()}
-      document.getElementById('sceneBtn').addEventListener('click',setScene);
-      document.getElementById('settingsSceneBtn').addEventListener('click',setScene);
-      document.getElementById('serverBtn').addEventListener('click',()=>{const label=document.querySelector('#serverBtn span:last-child');label.textContent=label.textContent.includes('LOCAL')?'BRASIL · TESTE':'BRASIL · LOCAL'});
+      function applyScene() {
+        menuOverlay.classList.remove(...sceneClasses);
+        menuOverlay.classList.add(sceneClasses[sceneIndex]);
+        renderSkinPicker();
+      }
+      function setScene() {
+        sceneIndex = (sceneIndex + 1) % sceneClasses.length;
+        saveData.scene = sceneIndex;
+        persistSave();
+        applyScene();
+      }
+      document.getElementById('sceneBtn').addEventListener('click', setScene);
+      document.getElementById('settingsSceneBtn').addEventListener('click', setScene);
+      const trackPicker = document.getElementById('musicTrackSelect');
+      trackPicker.value = String(TRACKS[saveData.musicTrack] ? saveData.musicTrack : 0);
+      trackPicker.addEventListener('change', () => {
+        saveData.musicTrack = Number(trackPicker.value);
+        persistSave();
+        musicPlayer.stop();
+        musicPlayer.tick = 0;
+        musicPlayer.start();
+      });
+      menuOverlay.addEventListener('click', () => musicPlayer.start());
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) musicPlayer.stop();
+        else if (sfx.ctx && !adBusy) musicPlayer.start();
+      });
+      skinPicker.addEventListener('keydown', event => {
+        const target = { ArrowLeft: 'skinPrevBtn', ArrowRight: 'skinNextBtn', Escape: 'closeSkinPicker' }[event.key];
+        if (target) {
+          event.preventDefault();
+          document.getElementById(target).click();
+        }
+      });
+      applyScene();
 
     })();
   </script>

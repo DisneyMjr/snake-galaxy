@@ -2,6 +2,9 @@ name: Publish Nexora web game
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'scripts/prepare-web.mjs', '.github/workflows/pages.yml']
 
 permissions:
   contents: read
@@ -20,9 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - run: npm install
       - run: npm run web:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexora-web
+          path: www
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
