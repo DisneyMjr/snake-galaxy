@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+// retry after Maven 429
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
