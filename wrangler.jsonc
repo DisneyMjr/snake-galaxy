@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nexora-arena",
+  "name": "snake-galaxy",
   "main": "worker/index.mjs",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
