@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 
 await mkdir('www', { recursive: true });
 await copyFile('index.html', 'www/index.html');
+await writeFile('www/ads.txt', 'google.com, pub-5016396775817197, DIRECT, f08c47fec0942fa0\n');
 console.log('Web game prepared in www/');
 
 // Generate Android launcher icons from the Snake Galaxy logo (stored base64 in assets/logo.jpg).
