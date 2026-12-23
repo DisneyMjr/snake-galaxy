@@ -1,3 +1,4 @@
+// Prepares www/ for Cloudflare Workers assets and Capacitor sync.
 import { mkdir, copyFile } from 'node:fs/promises';
 
 await mkdir('www', { recursive: true });
