@@ -1007,8 +1007,7 @@
         privacyStatus: async () => ({ required: false }),
         showPrivacyOptions: async () => {}
       } : null;
-      const secondChanceAds = window.Capacitor?.isPluginAvailable?.('SecondChanceAds')
-        ? window.Capacitor.registerPlugin('SecondChanceAds') : webRewardedAds;
+      const secondChanceAds = window.Capacitor?.Plugins?.SecondChanceAds || webRewardedAds;
       let retryRequiresAd = false;
       let adBusy = false;
 
