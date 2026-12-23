@@ -629,6 +629,8 @@
     #onlineRoom{width:100%;box-sizing:border-box}
     @media(max-width:720px){#sceneBtn{left:10px;top:8px}}
 </style>
+  <meta name="google-adsense-account" content="ca-pub-5016396775817197" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5016396775817197" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -959,8 +961,32 @@
       const menuAdPrivacyBtn = document.getElementById('menuAdPrivacyBtn');
       const menuAdPrivacyStatus = document.getElementById('menuAdPrivacyStatus');
       const backMenuBtn = document.getElementById('backMenuBtn');
+      const webRewardedAds = (!window.Capacitor?.isNativePlatform?.() && location.protocol.startsWith('http')) ? {
+        show() {
+          return new Promise((resolve, reject) => {
+            window.adsbygoogle = window.adsbygoogle || [];
+            const adBreak = window.adBreak || ((o) => window.adsbygoogle.push(o));
+            const adConfig = window.adConfig || ((o) => window.adsbygoogle.push(o));
+            let settled = false;
+            const timer = setTimeout(() => { if (!settled) { settled = true; reject(new Error('ad timeout')); } }, 20000);
+            try {
+              adConfig({ preloadAdBreaks: 'on', sound: 'on' });
+              adBreak({
+                type: 'reward', name: 'second_chance',
+                beforeReward: (showAdFn) => showAdFn(),
+                adBreakDone: (info) => {
+                  if (settled) return; settled = true; clearTimeout(timer);
+                  resolve({ earned: info.breakStatus === 'viewed' });
+                }
+              });
+            } catch (e) { clearTimeout(timer); reject(e); }
+          });
+        },
+        privacyStatus: async () => ({ required: false }),
+        showPrivacyOptions: async () => {}
+      } : null;
       const secondChanceAds = window.Capacitor?.isPluginAvailable?.('SecondChanceAds')
-        ? window.Capacitor.registerPlugin('SecondChanceAds') : null;
+        ? window.Capacitor.registerPlugin('SecondChanceAds') : webRewardedAds;
       let retryRequiresAd = false;
       let adBusy = false;
 
