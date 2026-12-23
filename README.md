@@ -1,6 +1,6 @@
-# Nexora Arena
+# Snake Galaxy
 
-Nexora Arena is a mobile-friendly neon snake arena game built with HTML Canvas and Capacitor.
+Snake Galaxy is a mobile-friendly neon snake arena game built with HTML Canvas and Capacitor.
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Store-ready Android signing and iOS App Store signing require developer-owned si
 
 ## Public web build
 
-The browser and mobile builds share the same game entry point. The **Publish Nexora web game** workflow builds on changes to the web entry point and can also run manually. It uploads a playable **nexora-web** artifact and deploys to GitHub Pages when Pages is enabled. In **Settings → Pages**, choose **GitHub Actions** as the source.
+The browser and mobile builds share the same game entry point. The **Publish Snake Galaxy web game** workflow builds on changes to the web entry point and can also run manually. It uploads a playable **nexora-web** artifact and deploys to GitHub Pages when Pages is enabled. In **Settings → Pages**, choose **GitHub Actions** as the source.
 
 The game repository remains private. GitHub Pages on personal accounts requires a plan that supports Pages for private repositories; otherwise use Cloudflare Pages with this private repository as the source. The website is a static client. Real-time multiplayer still needs a WebSocket room service, such as Cloudflare Workers with Durable Objects.
 
@@ -31,7 +31,7 @@ The game includes three original procedural soundtracks: Pulso orbital, Maré el
 
 ## Ads
 
-On Android, choosing **Assistir e jogar de novo** after a defeat opens a rewarded ad. A new match starts only if the native SDK confirms the reward and the ad is dismissed. Debug APKs use Google's sample ad unit. Release builds use Nexora's AdMob unit and request privacy consent through Google UMP. The web and iOS builds keep their existing replay behavior.
+On Android, choosing **Assistir e jogar de novo** after a defeat opens a rewarded ad. A new match starts only if the native SDK confirms the reward and the ad is dismissed. Debug APKs use Google's sample ad unit. Release builds use Snake Galaxy's AdMob unit and request privacy consent through Google UMP. The web and iOS builds keep their existing replay behavior.
 
 ## Multiplayer on Cloudflare
 

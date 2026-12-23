@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Nexora Arena</string>
-    <string name="title_activity_main">Nexora Arena</string>
+    <string name="app_name">Snake Galaxy</string>
+    <string name="title_activity_main">Snake Galaxy</string>
     <string name="package_name">com.disneymkt.nexoraarena</string>
     <string name="custom_url_scheme">com.disneymkt.nexoraarena</string>
 </resources>

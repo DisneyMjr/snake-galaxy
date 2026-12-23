@@ -1,7 +1,7 @@
 {
-  "name": "nexora-arena",
+  "name": "snake-galaxy",
   "version": "1.0.0",
-  "description": "Nexora Arena: neon snake survival",
+  "description": "Snake Galaxy: neon snake survival",
   "private": true,
   "main": "index.html",
   "scripts": {
