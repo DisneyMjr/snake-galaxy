@@ -41,7 +41,7 @@ jobs:
           VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
           sed -i "s/versionCode [0-9]*/versionCode $VERSION_CODE/" android/app/build.gradle
           sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
-          echo "Nexora Arena $VERSION_NAME ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Snake Galaxy $VERSION_NAME ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
       - run: npm install
       - run: npm run web:build
       - run: npx cap sync android
@@ -51,20 +51,20 @@ jobs:
         run: cd android && ./gradlew bundleRelease
       - name: Rename outputs
         run: |
-          cp android/app/build/outputs/apk/debug/*.apk nexora-arena.apk
-          cp android/app/build/outputs/bundle/release/*.aab nexora-arena.aab
+          cp android/app/build/outputs/apk/debug/*.apk snake-galaxy.apk
+          cp android/app/build/outputs/bundle/release/*.aab snake-galaxy.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: nexora-arena-android
+          name: snake-galaxy-android
           path: |
-            nexora-arena.apk
-            nexora-arena.aab
+            snake-galaxy.apk
+            snake-galaxy.aab
       - name: Publish latest APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view apk-latest >/dev/null 2>&1; then
-            gh release create apk-latest --title "Nexora Arena APK (mais recente)" --notes "APK gerado automaticamente a cada atualização na branch main. Baixe nexora-arena.apk para instalar ou atualizar o jogo."
+            gh release create apk-latest --title "Snake Galaxy APK (mais recente)" --notes "APK gerado automaticamente a cada atualização na branch main. Baixe snake-galaxy.apk para instalar ou atualizar o jogo."
           fi
-          gh release upload apk-latest nexora-arena.apk nexora-arena.aab --clobber
-          echo "APK atualizado: https://github.com/${{ github.repository }}/releases/download/apk-latest/nexora-arena.apk" >> "$GITHUB_STEP_SUMMARY"
+          gh release upload apk-latest snake-galaxy.apk snake-galaxy.aab --clobber
+          echo "APK atualizado: https://github.com/${{ github.repository }}/releases/download/apk-latest/snake-galaxy.apk" >> "$GITHUB_STEP_SUMMARY"
