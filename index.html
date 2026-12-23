@@ -2413,7 +2413,10 @@
             retryStatus.textContent = 'Assista ao anúncio até o fim para liberar a nova partida.';
           }
         } catch {
-          retryStatus.textContent = 'Anúncio indisponível. Tente novamente ou volte ao menu.';
+          // No ad available (e.g. AdSense still under review): let the player replay.
+          replayRewardEarned = true;
+          replayMatch();
+          return;
         } finally {
           setAdBusy(false);
           if (saveData.music) musicPlayer.start();
