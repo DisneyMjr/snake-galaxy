@@ -656,8 +656,14 @@
         <div class="skins-grid" id="skinsGrid" aria-hidden="true"></div>
       </div>
 
-      <button class="btn-primary" id="playBtn">JOGAR AGORA</button>
-      <div class="controls-hint" style="margin-top:8px">Partidas solo contra bots</div>
+      <button class="btn-primary" id="playBtn">JOGAR SOLO</button>
+      <div class="input-group">
+        <label for="onlineRoom">Sala online</label>
+        <input id="onlineRoom" maxlength="20" placeholder="Vazio para a arena pública"
+          autocomplete="off" autocapitalize="none" spellcheck="false" />
+        <button class="btn-secondary" id="onlinePlayBtn">JOGAR ONLINE</button>
+        <p class="controls-hint" id="onlineStatus" role="status"></p>
+      </div>
       <div class="controls-hint">
         PC: Mouse para guiar • Clique ou Espaço para Turbo<br />
         Celular: Arraste na tela para guiar • Botão TURBO para acelerar
@@ -874,6 +880,13 @@
       const menuOverlay = document.getElementById('menuOverlay');
       const gameOverOverlay = document.getElementById('gameOverOverlay');
       const hud = document.getElementById('hud');
+      const onlineRoom = document.getElementById('onlineRoom');
+      const onlinePlayBtn = document.getElementById('onlinePlayBtn');
+      const onlineStatus = document.getElementById('onlineStatus');
+      const playBtn = document.getElementById('playBtn');
+      let onlineMatch = null;
+      let lastOnlineRoom = null;
+      let replayRewardEarned = false;
       const retryBtn = document.getElementById('retryBtn');
       const retryStatus = document.getElementById('retryStatus');
       const adPrivacyBtn = document.getElementById('adPrivacyBtn');
@@ -1177,6 +1190,9 @@
       // 6. MATCH LIFECYCLE
       // =========================================================
       function startMatch() {
+        closeOnline();
+        lastOnlineRoom = null;
+        onlineStatus.textContent = '';
         sfx.init();
         if (saveData.music) musicPlayer.start();
         saveData.name = playerNameInput.value.trim() || 'Jogador';
@@ -1226,18 +1242,182 @@
         if (!animFrameId) loop(lastTime);
       }
 
+      function closeOnline() {
+        const match = onlineMatch;
+        if (!match) return;
+        onlineMatch = null;
+        clearTimeout(match.timeout);
+        match.socket.close();
+        retryBtn.disabled = adBusy;
+        onlinePlayBtn.disabled = false;
+        playBtn.disabled = false;
+      }
+
+      function enterOnline(room, status) {
+        if (!/^[a-z0-9-]{3,20}$/.test(room)) {
+          status.textContent = 'Use de 3 a 20 letras, números ou hífens no código da sala.';
+          return;
+        }
+
+        closeOnline();
+        const configuredHost = document.querySelector('meta[name="nexora-online-host"]')?.content;
+        const origin = configuredHost || window.location.origin;
+        if (!origin.startsWith('http') || (!configuredHost && window.Capacitor?.isNativePlatform?.())) {
+          status.textContent = 'O servidor online ainda não está configurado nesta versão.';
+          return;
+        }
+
+        sfx.init();
+        saveData.name = playerNameInput.value.trim() || 'Jogador';
+        persistSave();
+        const url = new URL('/api/rooms/' + room, origin);
+        url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(url);
+        const match = { room, socket, id: null, active: false, inputAt: 0, error: '' };
+        onlineMatch = match;
+        retryBtn.disabled = true;
+        playBtn.disabled = true;
+        onlinePlayBtn.disabled = true;
+        status.textContent = 'Conectando à sala…';
+
+        const disconnected = () => {
+          if (onlineMatch !== match) return;
+          const wasPlaying = match.active;
+          closeOnline();
+          retryBtn.disabled = false;
+          if (wasPlaying) {
+            gameState = 'menu';
+            hud.classList.add('hidden');
+            menuOverlay.classList.remove('hidden');
+            updateMenuUI();
+          }
+          status.textContent = match.error || (wasPlaying
+            ? 'Conexão perdida. Entre na sala novamente.'
+            : 'Não foi possível abrir a sala. Tente novamente.');
+          if (wasPlaying && status !== onlineStatus) onlineStatus.textContent = status.textContent;
+        };
+
+        match.timeout = setTimeout(disconnected, 10000);
+        socket.addEventListener('open', () => {
+          if (onlineMatch !== match) return;
+          socket.send(JSON.stringify({ type: 'join', name: saveData.name, skin: currentSkin().id }));
+        });
+        socket.addEventListener('error', disconnected);
+        socket.addEventListener('close', disconnected);
+        socket.addEventListener('message', event => {
+          if (onlineMatch !== match) return;
+          const message = JSON.parse(event.data);
+          if (message.type === 'error') {
+            match.error = message.message;
+            disconnected();
+          } else if (message.type === 'joined') {
+            match.id = message.id;
+          } else if (message.type === 'state') {
+            applyOnlineSnapshot(match, message, status);
+          } else if (message.type === 'defeat' && match.active && gameState === 'playing') {
+            player.score = message.score;
+            player.kills = message.kills;
+            player.bestRank = message.bestRank;
+            player.alive = false;
+            endMatch(false, message.reason === 'border' ? 'Você atingiu a borda da arena!' : 'Você colidiu com outra cobra!');
+            closeOnline();
+          }
+        });
+      }
+
+      const onlineFoodColors = ['#00f5d4', '#00bbf9', '#f15bb5', '#facc15', '#a78bfa', '#9ef01a'];
+
+      function applyOnlineSnapshot(match, snapshot, status) {
+        arenaRadius = snapshot.radius;
+        const previous = new Map(snakes.map(snake => [snake.id, snake]));
+        snakes = snapshot.players.map(data => {
+          const old = match.active ? previous.get(data.id) : null;
+          const target = [];
+          for (let i = 0; i < data.body.length; i += 2) {
+            target.push({ x: data.body[i], y: data.body[i + 1] });
+          }
+          return {
+            id: data.id, name: data.name, skin: SKINS.find(skin => skin.id === data.skin) || SKINS[0],
+            x: old?.x ?? data.x, y: old?.y ?? data.y, angle: old?.angle ?? data.angle,
+            serverX: data.x, serverY: data.y, serverAngle: data.angle, targetBody: target,
+            segments: target.map((point, i) => old?.segments[i] || { ...point }),
+            score: data.score, kills: data.kills, bestRank: data.rank, invuln: data.shield,
+            isPlayer: data.id === match.id, alive: true, boosting: data.boosting,
+            radius: 10.5 + Math.min(20, Math.sqrt(data.score) * 0.27), powerups: {}
+          };
+        });
+
+        player = snakes.find(snake => snake.isPlayer);
+        if (!player) return;
+        orbs = snapshot.food.map(([x, y, color, value], index) => ({
+          x, y, color: onlineFoodColors[color], value, radius: value > 4 ? 5 : 3, pulse: index
+        }));
+        if (match.active) return;
+
+        match.active = true;
+        clearTimeout(match.timeout);
+        lastOnlineRoom = match.room;
+        replayRewardEarned = false;
+        status.textContent = '';
+        retryBtn.disabled = false;
+        powerups = [];
+        particles = [];
+        floatingTexts = [];
+        killFeedItems = [];
+        document.getElementById('killFeed').textContent = '';
+        cam = { x: player.x, y: player.y, zoom: 1, shake: 0 };
+        menuOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        hud.classList.remove('hidden');
+        gameState = 'playing';
+        lastTime = performance.now();
+        if (!animFrameId) loop(lastTime);
+      }
+
+      function updateOnline(dt, now) {
+        const match = onlineMatch;
+        if (!match?.active || gameState !== 'playing' || !player) return;
+        const blend = Math.min(1, dt * 14);
+        for (const snake of snakes) {
+          snake.x += (snake.serverX - snake.x) * blend;
+          snake.y += (snake.serverY - snake.y) * blend;
+          snake.angle += angleDiff(snake.angle, snake.serverAngle) * blend;
+          snake.segments.forEach((segment, index) => {
+            segment.x += (snake.targetBody[index].x - segment.x) * blend;
+            segment.y += (snake.targetBody[index].y - segment.y) * blend;
+          });
+        }
+        cam.x += (player.x - cam.x) * Math.min(1, dt * 10);
+        cam.y += (player.y - cam.y) * Math.min(1, dt * 10);
+        if (now - match.inputAt >= 70 && match.socket.readyState === WebSocket.OPEN) {
+          const dx = pointer.isTouch ? pointer.x - pointer.originX : pointer.x - canvas.clientWidth / 2;
+          const dy = pointer.isTouch ? pointer.y - pointer.originY : pointer.y - canvas.clientHeight / 2;
+          const steer = (!pointer.isTouch || pointer.active) && Math.hypot(dx, dy) > 8;
+          if (steer) match.angle = Math.atan2(dy, dx);
+          if (match.socket.bufferedAmount < 1024) {
+            match.socket.send(JSON.stringify({
+              type: 'input', angle: match.angle ?? player.angle, boost: boostPressed || Boolean(keys.Space)
+            }));
+          }
+          match.inputAt = now;
+        }
+        updateHUD();
+      }
+
       function endMatch(victory = false, reason = 'Você colidiu com outro jogador!') {
         if (gameState !== 'playing') return;
         gameState = 'gameover';
 
         const finalScore = Math.floor(player.score);
-        if (finalScore > saveData.bestScore) saveData.bestScore = finalScore;
-        saveData.totalKills += player.kills;
-
-        let coinsEarned = Math.floor(finalScore / 35) + player.kills * 12;
-        if (victory) coinsEarned += 80;
-        saveData.coins += coinsEarned;
-        persistSave();
+        let coinsEarned = 0;
+        if (!lastOnlineRoom) {
+          if (finalScore > saveData.bestScore) saveData.bestScore = finalScore;
+          saveData.totalKills += player.kills;
+          coinsEarned = Math.floor(finalScore / 35) + player.kills * 12 + (victory ? 80 : 0);
+          saveData.coins += coinsEarned;
+          persistSave();
+        }
+        replayRewardEarned = false;
 
         if (victory) sfx.win();
         else sfx.die();
@@ -1665,7 +1845,9 @@
 
         // Top mode banner
         const modeEl = document.getElementById('hudModeStatus');
-        if (selectedMode === 'royale') {
+        if (onlineMatch?.active) {
+          modeEl.textContent = 'Online · ' + onlineMatch.room;
+        } else if (selectedMode === 'royale') {
           modeEl.textContent = `🔥 Zona: ${Math.floor(arenaRadius)}m • Restam ${alive.length}`;
         } else if (selectedMode === 'frenzy') {
           const m = Math.floor(frenzyTimer / 60);
@@ -1687,12 +1869,16 @@
 
         // Leaderboard
         const lb = document.getElementById('leaderboardList');
-        lb.innerHTML = alive.slice(0, 6).map((s, idx) => `
-          <div class="lb-row ${s.isPlayer ? 'me' : ''}">
-            <span>${idx === 0 ? '👑' : `${idx + 1}.`} ${s.name}</span>
-            <span>${Math.floor(s.score)}</span>
-          </div>
-        `).join('');
+        lb.replaceChildren(...alive.slice(0, 6).map((snake, index) => {
+          const row = document.createElement('div');
+          row.className = snake.isPlayer ? 'lb-row me' : 'lb-row';
+          const name = document.createElement('span');
+          name.textContent = `${index === 0 ? '👑' : `${index + 1}.`} ${snake.name}`;
+          const score = document.createElement('span');
+          score.textContent = Math.floor(snake.score);
+          row.append(name, score);
+          return row;
+        }));
 
         // Minimap
         mctx.clearRect(0, 0, 120, 120);
@@ -1700,7 +1886,7 @@
         // Current arena border
         mctx.beginPath();
         mctx.arc(60, 60, arenaRadius * scale, 0, Math.PI * 2);
-        mctx.strokeStyle = selectedMode === 'royale' ? '#ff3366' : 'rgba(0, 245, 212, 0.45)';
+        mctx.strokeStyle = !lastOnlineRoom && selectedMode === 'royale' ? '#ff3366' : 'rgba(0, 245, 212, 0.45)';
         mctx.lineWidth = 1.5;
         mctx.stroke();
 
@@ -1797,7 +1983,7 @@
         // Arena Boundary Ring
         ctx.beginPath();
         ctx.arc(0, 0, arenaRadius, 0, Math.PI * 2);
-        ctx.strokeStyle = selectedMode === 'royale' ? '#ff3366' : '#00f5d4';
+        ctx.strokeStyle = !lastOnlineRoom && selectedMode === 'royale' ? '#ff3366' : '#00f5d4';
         ctx.lineWidth = 8;
         ctx.stroke();
 
@@ -2008,7 +2194,8 @@
       function loop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-        update(dt);
+        if (onlineMatch?.active) updateOnline(dt, now);
+        else update(dt);
         render();
         animFrameId = requestAnimationFrame(loop);
       }
@@ -2072,10 +2259,18 @@
       });
 
       // Buttons
-      document.getElementById('playBtn').addEventListener('click', startMatch);
+      playBtn.addEventListener('click', startMatch);
+      onlinePlayBtn.addEventListener('click', () => {
+        enterOnline(onlineRoom.value.trim().toLowerCase() || 'publica', onlineStatus);
+      });
+
+      function replayMatch() {
+        if (lastOnlineRoom) enterOnline(lastOnlineRoom, retryStatus);
+        else startMatch();
+      }
       function setAdBusy(busy) {
         adBusy = busy;
-        retryBtn.disabled = busy;
+        retryBtn.disabled = busy || Boolean(onlineMatch && !onlineMatch.active);
         backMenuBtn.disabled = busy;
         adPrivacyBtn.disabled = busy;
         menuAdPrivacyBtn.disabled = busy;
@@ -2083,8 +2278,8 @@
 
       retryBtn.addEventListener('click', async () => {
         if (gameState !== 'gameover' || adBusy) return;
-        if (!retryRequiresAd) {
-          startMatch();
+        if (!retryRequiresAd || replayRewardEarned) {
+          replayMatch();
           return;
         }
 
@@ -2094,7 +2289,8 @@
         try {
           const ad = await secondChanceAds.show();
           if (ad.earned === true) {
-            startMatch();
+            replayRewardEarned = true;
+            replayMatch();
           } else {
             retryStatus.textContent = 'Assista ao anúncio até o fim para liberar a nova partida.';
           }
@@ -2126,12 +2322,14 @@
       menuAdPrivacyBtn.addEventListener('click', () => showAdPrivacy(menuAdPrivacyStatus));
 
       backMenuBtn.addEventListener('click', () => {
+        closeOnline();
         gameState = 'menu';
         gameOverOverlay.classList.add('hidden');
         menuOverlay.classList.remove('hidden');
         updateMenuUI();
       });
       document.getElementById('exitMatchBtn').addEventListener('click', () => {
+        closeOnline();
         gameState = 'menu';
         hud.classList.add('hidden');
         menuOverlay.classList.remove('hidden');
