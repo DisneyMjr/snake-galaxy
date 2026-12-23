@@ -1,13 +1,25 @@
-name: Build mobile apps
+name: Build Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     tags: ['v*']
+    paths:
+      - 'index.html'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/prepare-web.mjs'
+      - '.github/workflows/mobile-build.yml'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
 
 jobs:
   android:
@@ -23,6 +35,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Automatic app version
+        run: |
+          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
+          sed -i "s/versionCode [0-9]*/versionCode $VERSION_CODE/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
+          echo "Nexora Arena $VERSION_NAME ($VERSION_CODE)" >> "$GITHUB_STEP_SUMMARY"
       - run: npm install
       - run: npm run web:build
       - run: npx cap sync android
@@ -30,29 +49,22 @@ jobs:
         run: cd android && ./gradlew assembleDebug
       - name: Build release bundle
         run: cd android && ./gradlew bundleRelease
+      - name: Rename outputs
+        run: |
+          cp android/app/build/outputs/apk/debug/*.apk nexora-arena.apk
+          cp android/app/build/outputs/bundle/release/*.aab nexora-arena.aab
       - uses: actions/upload-artifact@v4
         with:
           name: nexora-arena-android
           path: |
-            android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/bundle/release/*.aab
-
-  ios:
-    name: iOS simulator build
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm install
-      - run: npm run web:build
-      - run: npx cap add ios
-      - run: npx cap sync ios
-      - name: Build iOS simulator app
-        run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nexora-arena-ios-simulator
-          path: build/Build/Products/Debug-iphonesimulator/App.app
+            nexora-arena.apk
+            nexora-arena.aab
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view apk-latest >/dev/null 2>&1; then
+            gh release create apk-latest --title "Nexora Arena APK (mais recente)" --notes "APK gerado automaticamente a cada atualização na branch main. Baixe nexora-arena.apk para instalar ou atualizar o jogo."
+          fi
+          gh release upload apk-latest nexora-arena.apk nexora-arena.aab --clobber
+          echo "APK atualizado: https://github.com/${{ github.repository }}/releases/download/apk-latest/nexora-arena.apk" >> "$GITHUB_STEP_SUMMARY"
